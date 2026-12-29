@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Jetson 실습 컨테이너 관리
-#   bash run.sh up      빌드(처음 한 번) 후 시작 → Jupyter 주소 표시
+#   bash run.sh up      시작 → Jupyter 주소 표시 (이미지가 없을 때만 다운로드·빌드)
 #                       다른 폴더를 쓰려면: WORKSPACE_DIR=~/my_project bash run.sh up
 #   bash run.sh check   컨테이너 안에서 GPU·동글·웹캠 점검
 #   bash run.sh shell   컨테이너 안 터미널 (python3 스크립트 실행 등)
 #   bash run.sh logs    Jupyter 로그 보기
-#   bash run.sh down    정지
+#   bash run.sh down    정지 (이미지는 남음)
+#   bash run.sh build   이미지 다시 만들기 (Dockerfile을 고쳤을 때만, 인터넷 필요)
 set -euo pipefail
 cd "$(dirname "$0")"               # docker-compose.yml이 있는 폴더
+IMAGE="jetson-lab:latest"          # docker-compose.yml의 image와 같아야 함
 
 compose() {
     if docker compose version >/dev/null 2>&1; then docker compose "$@"; else docker-compose "$@"; fi
@@ -42,7 +44,13 @@ case "$cmd" in
         mkdir -p "$ws"                 # 없으면 만들기 (Docker가 root 소유로 만드는 것 방지)
         echo "작업 폴더: $(cd "$ws" && pwd)  →  컨테이너 /workspace"
         if [ -n "${DISPLAY:-}" ] && command -v xhost >/dev/null; then xhost +local:root >/dev/null 2>&1 || true; fi
-        compose up -d --build
+        if docker image inspect "$IMAGE" >/dev/null 2>&1; then
+            echo "이미 만든 이미지를 사용합니다 (다운로드 없음)."
+        else
+            echo "이미지가 없어 처음 한 번 다운로드하고 만듭니다. 오래 걸립니다."
+            compose build
+        fi
+        compose up -d
         ip=$(hostname -I 2>/dev/null | awk '{print $1}')
         echo
         echo "✅ 시작됨. 브라우저에서 접속하세요:"
@@ -53,5 +61,6 @@ case "$cmd" in
     shell) compose exec lab bash ;;
     logs)  compose logs -f lab ;;
     down)  compose down ;;
-    *)     sed -n '2,8p' "$0"; exit 1 ;;
+    build) check_host; compose build; echo "✅ 완료. 적용하려면  bash run.sh up" ;;
+    *)     sed -n '2,9p' run.sh; exit 1 ;;
 esac
