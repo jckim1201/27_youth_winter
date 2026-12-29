@@ -1,6 +1,8 @@
-# 27_youth_winter
-2027년 슈퍼컴퓨팅 청소년 캠프 자료
+<img src="./images/kisti_logo.jpg" width="100"> <img src="./images/unist_logo.jpg" width="100"> <img src="./images/kisti_mas.png" width="90"> <img src="./images/unist_mas.jpg" width="70">
 
+# **2027년 겨울슈퍼컴퓨팅 청소년 캠프 AI 실습 강의 자료**
+
+본 자료는 2027년도 KISTI-UNIST 겨울 청소년캠프 AI 실습 강의 자료 입니다.
 
 ## Jetson 연결
 
