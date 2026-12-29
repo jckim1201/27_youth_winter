@@ -20,7 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # torch/opencv를 건드리지 않는 패키지만 설치합니다.
 RUN python3 -m pip install \
         pyserial bleak \
-        jupyterlab ipywidgets ipyevents
+        jupyterlab ipywidgets ipyevents matplotlib
 
 # 환경 점검 스크립트
 COPY check_env.py /opt/env/check_env.py
